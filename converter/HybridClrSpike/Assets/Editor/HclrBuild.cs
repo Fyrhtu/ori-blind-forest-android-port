@@ -93,6 +93,13 @@ public static class HclrBuild
 
     static readonly string[] AotMetadata = { "mscorlib", "System", "System.Core", "UnityEngine.CoreModule" };
 
+    // Fork builds default to a distinct applicationId so a debug-signed APK installs beside the official app.
+    static string AppId()
+    {
+        string id = System.Environment.GetEnvironmentVariable("ORIPORT_APP_ID");
+        return string.IsNullOrEmpty(id) ? "com.oriport.ori.thor" : id.Trim();
+    }
+
     // The app's icon (unity/Assets/OriPort/Android/icon, copied to Assets/AppIcon by sync-game-test.sh).
     static void SetIcon()
     {
@@ -130,7 +137,7 @@ public static class HclrBuild
 
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.oriport.ori");
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, AppId());
         // The numbers come from release/release.sh; a development build says so and can't be mistaken for one given out.
         string version = System.Environment.GetEnvironmentVariable("ORIPORT_VERSION"), code = System.Environment.GetEnvironmentVariable("ORIPORT_CODE");
         PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "development" : version;

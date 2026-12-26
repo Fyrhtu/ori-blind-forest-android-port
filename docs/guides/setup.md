@@ -1,5 +1,7 @@
 # Developer setup (Windows)
 
+Linux (Arch / Omarchy): [linux-build.md](linux-build.md).
+
 1. .NET 8 SDK, Git, a JDK (already present on the dev PC).
 2. `dotnet tool install -g ilspycmd --version 9.1.0.7988`
 3. AssetRipper 2.0.0 (`AssetRipper_win_x64.zip` from GitHub releases) into `C:\Users\<you>\re\oriDE\tools\AssetRipper`.
