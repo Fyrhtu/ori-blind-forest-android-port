@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # OriPort.Glue.dll: OriPort's own code that uses the game's types (unity/Assets/OriPort/GameGlue), compiled against the
 # patched game DLLs. usage: build-glue.sh <patched DLL dir> (writes OriPort.Glue.dll there). The video adapter is left out:
 # the converter writes that one into the game DLL.
@@ -102,23 +102,21 @@ W="$(winpath "$R")"
 CSC_W="$(winpath "$CSC")"
 T="$D/glue-ref"
 mkdir -p "$T"
-refs=""
+refs=()
 for m in CoreModule ParticleSystemModule InputLegacyModule AndroidJNIModule PhysicsModule ImageConversionModule; do
-  refs="$refs -r:$(winpath "$U/UnityEngine.$m.dll")"
+  refs+=("-r:$(winpath "$U/UnityEngine.$m.dll")")
 done
 # The app's own assembly, for reference only (the app compiles the real one).
-# shellcheck disable=SC2086
 dotnet "$CSC_W" -nologo -nostdlib -noconfig -t:library -out:"$(winpath "$T/OriPort.Runtime.dll")" \
   "-r:$(winpath "$M/mscorlib.dll")" "-r:$(winpath "$M/System.dll")" "-r:$(winpath "$M/System.Core.dll")" \
-  "-r:$(winpath "$M/Facades/netstandard.dll")" $refs \
+  "-r:$(winpath "$M/Facades/netstandard.dll")" "${refs[@]}" \
   "$W/unity/Assets/OriPort/Platform/OriPortVirtualPad.cs" "$W/unity/Assets/OriPort/Platform/OriPortPointer.cs" \
   "$W/unity/Assets/OriPort/Platform/OriPortPrompts.cs" "$W/unity/Assets/OriPort/Platform/OriPortPaths.cs" \
   "$W/unity/Assets/OriPort/Platform/OriPortSettings.cs" "$W/unity/Assets/OriPort/Platform/OriPortMark.cs" \
   "$W/unity/Assets/OriPort/Platform/OriPortOnScreen.cs"
-# shellcheck disable=SC2086
 dotnet "$CSC_W" -nologo -nostdlib -noconfig -t:library -out:"$(winpath "$D/OriPort.Glue.dll")" \
   "-r:$(winpath "$M/mscorlib.dll")" "-r:$(winpath "$M/System.dll")" "-r:$(winpath "$M/System.Core.dll")" \
-  "-r:$(winpath "$M/Facades/netstandard.dll")" $refs \
+  "-r:$(winpath "$M/Facades/netstandard.dll")" "${refs[@]}" \
   "-r:$(winpath "$T/OriPort.Runtime.dll")" "-r:$(winpath "$D/Assembly-CSharp.dll")" \
   "-r:$(winpath "$D/Assembly-CSharp-firstpass.dll")" \
   "$W/unity/Assets/OriPort/GameGlue/OriPortTouchState.cs" "$W/unity/Assets/OriPort/GameGlue/OriPortBlocks.cs" \
