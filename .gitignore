@@ -20,3 +20,5 @@ bin/
 obj/
 release/*.apk
 logs/
+# Local converter kit extracted from an official APK; never commit.
+assets/kit/

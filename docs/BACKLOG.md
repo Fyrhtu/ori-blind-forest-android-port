@@ -44,5 +44,5 @@ Revisit after milestone 1 and the mobile shader rewrite. Research and the decidi
 
 ## Reproducible APK build from the repository (2026-12-14)
 
-`release/release.sh` calls `apk.sh` and the HybridCLR test project from the private workspace. Move the build scripts (with no local paths)
-into the repository so anyone can build the APK from a clone, and document it in the root README.
+`release/bootstrap-project.sh` and `release/apk.sh` build the APK from a clone. Linux setup: `docs/guides/linux-build.md`.
+The Unity project, patched DLLs, AssetRipper export and kit stay outside git.

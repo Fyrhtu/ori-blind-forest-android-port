@@ -17,7 +17,8 @@ patches and the builder. It contains no game code or assets, and never will.
 | `DECISIONS.md` | Architecture choices and the alternatives that were rejected. |
 | `CHANGELOG.md` | Dated changes. |
 | `BACKLOG.md` | Features for later. |
-| `guides/setup.md` | Setting up a development PC. |
+| `guides/setup.md` | Setting up a development PC (Windows). |
+| `guides/linux-build.md` | Building the APK on Linux (Arch / Omarchy). |
 | `research/no-pc-build.md` | Research behind building on the phone. |
 | `../converter/README.md` | The converter, step by step. |
 | `../builder/README.md` | The PC pipeline (development reference). |

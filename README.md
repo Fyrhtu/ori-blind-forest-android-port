@@ -58,11 +58,9 @@ The logs contain your phone's model and the app's own messages, no personal data
 
 The app is a Unity 2022.3.62f3 project using [HybridCLR](https://github.com/focus-creative-games/hybridclr) v9.1.0 to run
 the game's own (converted) code. The converter needs the .NET 8 SDK with NativeAOT and the Android NDK for the phone build.
-`docs/guides/setup.md` describes the development setup.
-
-Honest note: parts of the APK build are still driven by helper scripts that live outside this repository (they point at
-local folders), so building the APK from this repository alone is not yet a one-step process. Making that reproducible
-is on the list (`docs/BACKLOG.md`).
+`docs/guides/setup.md` describes the Windows development setup. Linux (Arch / Omarchy) is in `docs/guides/linux-build.md`:
+`release/bootstrap-project.sh` and `release/apk.sh` build the APK from this clone. The fork's default applicationId is
+`com.oriport.ori.thor` (`ORIPORT_APP_ID`), so a debug-signed build installs beside the official app.
 
 ## Credits
 
