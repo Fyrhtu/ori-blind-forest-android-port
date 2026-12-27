@@ -173,6 +173,7 @@ public class GameDllTest : MonoBehaviour
         }
         var game = loaded["Assembly-CSharp"];
         loaded["OriPort.Glue"].GetType("OriPortTouchState").GetMethod("Install").Invoke(null, null);
+        loaded["OriPort.Glue"].GetType("OriPortThorCompanion").GetMethod("Install").Invoke(null, null);
         if (File.Exists(Path.Combine(Application.persistentDataPath, "boot"))) { StartCoroutine(BootGame(game)); yield break; }
 
         Type[] types = null;

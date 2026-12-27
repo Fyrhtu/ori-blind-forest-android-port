@@ -64,6 +64,7 @@ public class OriGameActivity extends UnityPlayerActivity implements Choreographe
     Gamepad pad;
     boolean running;
     SpeedHint hint;
+    ThorDualScreenManager thor;
 
     @Override protected void onCreate(Bundle b) {
         String root = getIntent() != null ? getIntent().getStringExtra(EXTRA_DATA_ROOT) : null;
@@ -95,6 +96,8 @@ public class OriGameActivity extends UnityPlayerActivity implements Choreographe
         addContentView(over, new FrameLayout.LayoutParams(-1, -1));
         touch.postDelayed(() -> android.util.Log.i("OriPort", "touch controls painted by the " + (touch.isHardwareAccelerated() ? "graphics chip" : "processor")), 3000);
         if (!"off".equalsIgnoreCase(new Ini(new File(config, "graphics.ini")).get("speed_hint", "on"))) hint = new SpeedHint();
+        thor = new ThorDualScreenManager(this);
+        thor.onCreate();
     }
 
     private long rateRead;
@@ -120,6 +123,7 @@ public class OriGameActivity extends UnityPlayerActivity implements Choreographe
         super.onResume();
         running = true;
         Choreographer.getInstance().postFrameCallback(this);
+        if (thor != null) thor.onResume();
     }
 
     @Override protected void onPause() {
@@ -127,6 +131,7 @@ public class OriGameActivity extends UnityPlayerActivity implements Choreographe
         running = false;
         pad.release(); Gamepad.rumble(0f, 0f);
         sButtons = 0; sLX = sLY = 0f;     /* nothing stays held while away */
+        if (thor != null) thor.onPause();
     }
 
     @Override public void doFrame(long frameTimeNanos) {
@@ -159,5 +164,10 @@ public class OriGameActivity extends UnityPlayerActivity implements Choreographe
         return super.dispatchTouchEvent(e);
     }
 
-    @Override protected void onDestroy() { if (hint != null) hint.close(); pad.close(this); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        if (thor != null) thor.onDestroy();
+        if (hint != null) hint.close();
+        pad.close(this);
+        super.onDestroy();
+    }
 }
