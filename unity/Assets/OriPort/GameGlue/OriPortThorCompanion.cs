@@ -25,6 +25,7 @@ public class OriPortThorCompanion : MonoBehaviour
 
     float m_next;
     int m_geomKey = int.MinValue;
+    int[] m_faceCounts;
     bool m_failed;
 
     public static void Install()
@@ -106,6 +107,7 @@ public class OriPortThorCompanion : MonoBehaviour
             ids[i] = "";
             names[i] = "";
             faceCounts[i] = 0;
+            int faceIdsAt = faceIds.Count, vertAt = vertCounts.Count, xyAt = xy.Count;
             try
             {
                 var runtime = areas[i];
@@ -120,7 +122,15 @@ public class OriPortThorCompanion : MonoBehaviour
                 for (int f = 0; f < cage.Faces.Count; f++)
                 {
                     var face = cage.Faces[f];
-                    if (face == null || face.Triangles == null || face.Vertices == null) continue;
+                    // One geometry entry per face, including a zero-triangle placeholder, so ReadFog's
+                    // per-face bytes stay aligned with this list.
+                    if (face == null || face.Triangles == null || face.Vertices == null)
+                    {
+                        faceIds.Add(face != null ? face.ID : 0);
+                        vertCounts.Add(0);
+                        added++;
+                        continue;
+                    }
                     int tris = face.Triangles.Count / 3;
                     int verts = tris * 3;
                     faceIds.Add(face.ID);
@@ -140,10 +150,15 @@ public class OriPortThorCompanion : MonoBehaviour
             }
             catch (Exception e)
             {
+                if (faceIds.Count > faceIdsAt) faceIds.RemoveRange(faceIdsAt, faceIds.Count - faceIdsAt);
+                if (vertCounts.Count > vertAt) vertCounts.RemoveRange(vertAt, vertCounts.Count - vertAt);
+                if (xy.Count > xyAt) xy.RemoveRange(xyAt, xy.Count - xyAt);
+                faceCounts[i] = 0;
                 Debug.LogWarning("[OriPort] Thor geometry area " + i + ": " + e.Message);
             }
         }
 
+        m_faceCounts = faceCounts;
         CallGeom(ids, names, faceCounts, faceIds.ToArray(), vertCounts.ToArray(), xy.ToArray());
     }
 
@@ -228,7 +243,7 @@ public class OriPortThorCompanion : MonoBehaviour
         }
         catch { }
 
-        byte[] fog = ReadFog(world);
+        byte[] fog = ReadFog(world, m_faceCounts);
         float[] iconXY;
         int[] iconKinds;
         byte[] iconFlags;
@@ -295,7 +310,7 @@ public class OriPortThorCompanion : MonoBehaviour
         catch { return mask; }
     }
 
-    static byte[] ReadFog(GameWorld world)
+    static byte[] ReadFog(GameWorld world, int[] faceCounts)
     {
         var list = new List<byte>();
         try
@@ -304,11 +319,14 @@ public class OriPortThorCompanion : MonoBehaviour
             if (areas == null) return list.ToArray();
             for (int i = 0; i < areas.Count; i++)
             {
+                int want = faceCounts != null && i < faceCounts.Length ? faceCounts[i] : -1;
+                if (want == 0) continue;
                 var runtime = areas[i];
                 if (runtime == null || runtime.Area == null || runtime.Area.CageStructureTool == null
                     || runtime.Area.CageStructureTool.Faces == null) continue;
                 var faces = runtime.Area.CageStructureTool.Faces;
-                for (int f = 0; f < faces.Count; f++)
+                int n = want < 0 ? faces.Count : Math.Min(want, faces.Count);
+                for (int f = 0; f < n; f++)
                 {
                     byte state = 0;
                     try
@@ -384,54 +402,33 @@ public class OriPortThorCompanion : MonoBehaviour
         bool revealed = false;
         try { revealed = world.IconRevealed(icon.Guid); } catch { }
 
-        if (!sense)
+        bool hidden = true;
+        try
         {
-            try
+            var cage = runtime.Area != null ? runtime.Area.CageStructureTool : null;
+            if (cage != null)
             {
-                var cage = runtime.Area.CageStructureTool;
-                if (cage != null)
-                {
-                    Vector3 local = cage.transform.InverseTransformPoint(icon.Position);
-                    var face = cage.FindFaceAtPositionFaster(local);
-                    if (face == null || !runtime.FaceIsDiscoveredOrVisited(face.ID)) return false;
-                }
+                Vector3 local = cage.transform.InverseTransformPoint(icon.Position);
+                var face = cage.FindFaceAtPositionFaster(local);
+                hidden = face == null || !runtime.FaceIsDiscoveredOrVisited(face.ID);
             }
-            catch { return false; }
         }
-
-        bool secret = icon.IsSecret || (authored != null && authored.IsSecret);
-        if (secret && !revealed && !sense) return false;
+        catch { hidden = true; }
+        if (hidden && !revealed && !sense) return false;
 
         WorldMapIconType type = authored != null ? authored.Icon : icon.Icon;
-        switch (type)
-        {
-            case WorldMapIconType.HealthUpgrade:
-                return sense || revealed || Has(abilities, abilities != null ? abilities.HealthMarkers : null);
-            case WorldMapIconType.EnergyUpgrade:
-                return sense || revealed || Has(abilities, abilities != null ? abilities.EnergyMarkers : null);
-            case WorldMapIconType.AbilityPoint:
-                return sense || revealed || Has(abilities, abilities != null ? abilities.AbilityMarkers : null);
-            case WorldMapIconType.SavePedestal:
-            case WorldMapIconType.Mapstone:
-            case WorldMapIconType.BreakableWall:
-            case WorldMapIconType.BreakableWallBroken:
-            case WorldMapIconType.StompableFloor:
-            case WorldMapIconType.StompableFloorBroken:
-            case WorldMapIconType.KeystoneDoorTwo:
-            case WorldMapIconType.KeystoneDoorFour:
-            case WorldMapIconType.KeystoneDoorOpen:
-            case WorldMapIconType.EnergyGateTwo:
-            case WorldMapIconType.EnergyGateFour:
-            case WorldMapIconType.EnergyGateSix:
-            case WorldMapIconType.EnergyGateEight:
-            case WorldMapIconType.EnergyGateTen:
-            case WorldMapIconType.EnergyGateTwelve:
-            case WorldMapIconType.EnergyGateOpen:
-            case WorldMapIconType.AbilityPedestal:
-                return true;
-            default:
-                return sense || revealed || Has(abilities, abilities != null ? abilities.MapMarkers : null);
-        }
+        if (type == WorldMapIconType.EnergyUpgrade && !Has(abilities, abilities != null ? abilities.EnergyMarkers : null))
+            return false;
+        if (type == WorldMapIconType.HealthUpgrade && !Has(abilities, abilities != null ? abilities.HealthMarkers : null))
+            return false;
+        if (type == WorldMapIconType.AbilityPoint && !Has(abilities, abilities != null ? abilities.AbilityMarkers : null))
+            return false;
+
+        if (!Has(abilities, abilities != null ? abilities.MapMarkers : null)) return false;
+
+        bool secret = icon.IsSecret || (authored != null && authored.IsSecret);
+        if (secret && !sense) return false;
+        return true;
     }
 
     static bool Has(PlayerAbilities abilities, CharacterAbility ability)
