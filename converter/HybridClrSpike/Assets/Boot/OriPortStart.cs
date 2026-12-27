@@ -42,7 +42,9 @@ public class OriPortStart : MonoBehaviour
         try
         {
             foreach (var name in GameDlls) game = Assembly.Load(File.ReadAllBytes(Path.Combine(dir, "dlls", name + ".dll")));
-            Assembly.Load(glue).GetType("OriPortTouchState").GetMethod("Install").Invoke(null, null);
+            var glueAsm = Assembly.Load(glue);
+            glueAsm.GetType("OriPortTouchState").GetMethod("Install").Invoke(null, null);
+            glueAsm.GetType("OriPortThorCompanion").GetMethod("Install").Invoke(null, null);
         }
         catch (Exception e) { Fail("The game's code couldn't be loaded. Try setting it up again.", e); yield break; }
         if (File.Exists(Path.Combine(files, "all-abilities"))) StartCoroutine(AllAbilities(game));   // development

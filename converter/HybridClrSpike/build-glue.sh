@@ -121,5 +121,6 @@ dotnet "$CSC_W" -nologo -nostdlib -noconfig -t:library -out:"$(winpath "$D/OriPo
   "-r:$(winpath "$D/Assembly-CSharp-firstpass.dll")" \
   "$W/unity/Assets/OriPort/GameGlue/OriPortTouchState.cs" "$W/unity/Assets/OriPort/GameGlue/OriPortBlocks.cs" \
   "$W/unity/Assets/OriPort/GameGlue/OriPortBadPositions.cs" "$W/unity/Assets/OriPort/GameGlue/OriPortPortals.cs" \
-  "$W/unity/Assets/OriPort/GameGlue/OriPortEffects.cs" "$W/unity/Assets/OriPort/GameGlue/OriPortBlockMove.cs"
+  "$W/unity/Assets/OriPort/GameGlue/OriPortEffects.cs" "$W/unity/Assets/OriPort/GameGlue/OriPortBlockMove.cs" \
+  "$W/unity/Assets/OriPort/GameGlue/OriPortThorCompanion.cs"
 rm -r "$T"

@@ -19,6 +19,7 @@ import android.os.Build;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import java.io.File;
@@ -355,6 +356,19 @@ public class OriLauncherActivity extends KitActivity {
             d.addView(edit, fullWidth(48));
         }
         content.addView(d);
+
+        LinearLayout thor = card();
+        thor.addView(header("AYN Thor"));
+        Switch dual = new Switch(this);
+        dual.setText("AYN Thor dual-screen companion");
+        dual.setTextColor(TEXT);
+        dual.setTextSize(15);
+        dual.setChecked(ThorDualScreenManager.isEnabled(this));
+        KitActivity.styleSwitch(dual, getResources().getDisplayMetrics().density);
+        dual.setOnCheckedChangeListener((x, on) -> ThorDualScreenManager.setEnabled(this, on));
+        thor.addView(dual);
+        thor.addView(text("Shows a live map and stats on the Thor's bottom screen. Safe to leave on: phones with one screen ignore it.", 12, DIM, false));
+        content.addView(thor);
 
         LinearLayout p = card();
         p.addView(header("Performance"));
